@@ -1,12 +1,12 @@
 class BookSearcher:
     @staticmethod
-    def search(books, query, search_type):
+    def search(df, query, search_type):
         results = []
-        for book in books:
-            if search_type == 'name' and query.lower() in book.title.lower():
-                results.append(book)
-            elif search_type == 'author' and query.lower() in book.author.lower():
-                results.append(book)
-            elif search_type == 'genre' and query.lower() in book.genre.lower():
-                results.append(book)
+        query = query.lower()  # Normalize query to lower case for case-insensitive search
+        if search_type == 'name':
+            results = df[df['title'].str.contains(query, case=False, na=False)]
+        elif search_type == 'author':
+            results = df[df['author'].str.contains(query, case=False, na=False)]
+        elif search_type == 'genre':
+            results = df[df['genre'].str.contains(query, case=False, na=False)]
         return results

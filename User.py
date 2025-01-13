@@ -1,11 +1,10 @@
 class User:
-    def __init__(self, username, password, permissions):
+    def __init__(self, username, password):
         self.username = username
         self.password = password
-        self.permissions = permissions
 
     def borrow_book(self, book):
-        if 'borrow' not in self.permissions:
+        if 'borrow' not in self:
             print(f"User '{self.username}' does not have permission to borrow books.")
             return
         result = book.loan()
