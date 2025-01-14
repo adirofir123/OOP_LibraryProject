@@ -4,6 +4,7 @@ class Librarian:
     def __init__(self, csv_file):
         self.csv_file = csv_file
         self.df = pd.read_csv(csv_file)
+        self.df.set_index('title', inplace=True)
 
     def add_book(self, title, author, genre, year, copies):
         new_book = pd.DataFrame({
@@ -48,7 +49,7 @@ class Librarian:
     def get_all_books(self):
         print(self.df[['title', 'author', 'genre', 'year', 'copies', 'available', 'waiting_list']])
 
-    def lend_book(self, title, name):
+    def lend_book(self, title, name, id):
         if title in self.df.index:
             if self.df.at[title, 'available'] > 0:
                 self.df.at[title, 'available'] -= 1
@@ -58,7 +59,7 @@ class Librarian:
                 self.df.to_csv(self.csv_file, index=False)
             else:
                 print(f"Book '{self.df.at[title, 'title']}' is not available. Adding client to waiting list.")
-                self.add_to_waiting_list(title, name)
+                self.add_to_waiting_list(title, name, id)
         else:
             print(f"Book with ID {title} not found.")
 
@@ -92,11 +93,11 @@ class Librarian:
         else:
             print(results[['title', 'author', 'genre', 'year', 'available']])
 
-    def add_to_waiting_list(self, title, name):
-        """Adds a user to the waiting list of a book"""
+    def add_to_waiting_list(self, title, name, id):
         if title in self.df.index:
             waiting_list = self.df.at[title, 'waiting_list']
-            waiting_list.append(name)
+            waiting_list.append({name,id})
+
             self.df.at[title, 'waiting_list'] = waiting_list
             self.df.to_csv(self.csv_file, index=False)
             print(f"User '{name}' added to waiting list for '{self.df.at[title, 'title']}'.")
@@ -115,6 +116,14 @@ class Librarian:
                 print(f"'{name}' is not in the waiting list for '{self.df.at[title, 'title']}'.")
         else:
             print(f"Book with title {title} not found.")
+
+
+    def notify_user(self, title):
+        if title in self.df.index:
+            waiting_list = self.df.at[title, 'waiting_list']
+            for name in waiting_list:
+                pass
+
 
     def logout(self):
         pass
