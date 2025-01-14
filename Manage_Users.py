@@ -12,6 +12,7 @@ class Manage_Users:
             self.df.to_csv('user.csv',index=False) #save the df as csv
         else: # if csv not empty we will create from him csv
             self.df=pd.read_csv('user.csv')
+
     def printdata(self):
         print(self.df)
     def give_dic(self,username,encoded_password): # return dic of user filed for df
