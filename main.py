@@ -19,9 +19,10 @@ if __name__ == '__main__':
     librarian = Librarian('books.csv')
     #librarian.add_book('benjamin', 'benjamin', 3, 'benjamin', 3)
     #librarian.remove_book('benjamin')
-    librarian.remove_book('Philip')
+    #librarian.remove_book('Philip')
     #librarian.update_book('benjamin','Philip','Philip','Philip',8,8)
-
+    #librarian.check_availability('benjamin')
+    #librarian.get_all_books()
 
 
 

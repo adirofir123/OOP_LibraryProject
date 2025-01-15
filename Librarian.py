@@ -62,14 +62,19 @@ class Librarian:
             print(f"Book with title '{old_title}' not found.")
 
     def check_availability(self, title):
-        if title in self.df.index:
-            available = self.df.at[title, 'available']
-            print(f"Book '{self.df.at[title, 'title']}' has {available} copies available.")
+        # Check if the book with the given title exists
+        if title in self.df['title'].values:
+            # Locate the row index of the book
+            row_index = self.df[self.df['title'] == title].index[0]
+            # Retrieve the number of available copies
+            available = self.df.at[row_index, 'available']
+            print(f"Book '{title}' has {available} copies available.")
         else:
-            print(f"Book with ID {title} not found.")
+            print(f"Book with title '{title}' not found.")
+
 
     def get_all_books(self):
-        print(self.df[['title', 'author', 'genre', 'year', 'copies', 'available', 'waiting_list']])
+        print(self.df[['title', 'author', 'is_loaned', 'copies', 'genre', 'year', 'available', 'waiting_list']])
 
     def lend_book(self, title, name, id):
         if title in self.df.index:
