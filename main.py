@@ -16,12 +16,13 @@ books = pd.read_csv('books.csv')
 
 
 if __name__ == '__main__':
-    print(books)
+    librarian = Librarian('books.csv')
+    #librarian.add_book('benjamin', 'benjamin', 3, 'benjamin', 3)
+    #librarian.remove_book('benjamin')
+    librarian.remove_book('Philip')
+    #librarian.update_book('benjamin','Philip','Philip','Philip',8,8)
 
-    librarian1 = Librarian('books.csv')
-    librarian1.add_book('benjamin','dor','drama','1233','4')
 
-    print(books)
 
 
 

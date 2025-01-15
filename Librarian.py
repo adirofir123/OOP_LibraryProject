@@ -1,43 +1,65 @@
 import pandas as pd
+from BookFactory import BookFactory
 
 class Librarian:
     def __init__(self, csv_file):
         self.csv_file = csv_file
         self.df = pd.read_csv(csv_file)
-        self.df.set_index('title', inplace=True)
 
-    def add_book(self, title, author, genre, year, copies):
-        new_book = pd.DataFrame({
-            'title': [title],
-            'author': [author],
-            'genre': [genre],
-            'year': [year],
-            'available': [copies],
-            'waiting_list': [[]]
+    def add_book(self, title, author, copies, genre, year):
+        new_book = BookFactory.create_book(title, author, copies, genre, year)
+        new_book_df = pd.DataFrame({
+            'title': [new_book.title],
+            'author': [new_book.author],
+            'is_loaned': ['No'],  # Default value
+            'copies': [new_book.copies],
+            'genre': [new_book.genre],
+            'year': [new_book.year],
+            'available': [new_book.copies],  # Example logic for available copies
+            'waiting_list': [str([])]  # Serialize list as string
         })
-        self.df = pd.concat([self.df, new_book], ignore_index=True)
+
+        # Ensure columns align correctly
+        if set(new_book_df.columns) != set(self.df.columns):
+            raise ValueError("Column mismatch between new_book and self.df")
+
+        # Concatenate and save
+        self.df = pd.concat([self.df, new_book_df], ignore_index=True)
         self.df.to_csv(self.csv_file, index=False)
         print("Book added successfully")
 
     def remove_book(self, title):
-        if title in self.df.index:
-            self.df = self.df.drop(title)
+        # Check if the title exists in the 'title' column
+        if title in self.df['title'].values:
+            # Remove rows where the title matches
+            self.df = self.df[self.df['title'] != title]
+            # Save the updated DataFrame back to the CSV file
             self.df.to_csv(self.csv_file, index=False)
             print("Book removed successfully")
         else:
-            print(f"Book with title {title} not found")
+            print(f"Book with title '{title}' not found")
 
-    def update_book(self, title=None, author=None, genre=None, year=None, copies=None):
-        if title in self.df.index:
-            if title: self.df.at[title ,'title'] = title
-            if author: self.df.at[title, 'author'] = author
-            if genre: self.df.at[title, 'genre'] = genre
-            if year: self.df.at[title, 'year'] = year
-            if copies: self.df.at[title, 'copies'] = copies
+
+    def update_book(self, old_title, title=None, author=None, genre=None, year=None, copies=None):
+        # Check if the book with the old title exists
+        if old_title in self.df['title'].values:
+            # Find the index of the row to update
+            row_index = self.df[self.df['title'] == old_title].index[0]
+
+            # Update the fields if new values are provided
+            if title: self.df.at[row_index, 'title'] = title
+            if author: self.df.at[row_index, 'author'] = author
+            if genre: self.df.at[row_index, 'genre'] = genre
+            if year: self.df.at[row_index, 'year'] = year
+            if copies:
+                self.df.at[row_index, 'copies'] = copies
+                self.df.at[row_index, 'available'] = copies  # Update available copies as well
+
+            # Save the updated DataFrame to the CSV file
             self.df.to_csv(self.csv_file, index=False)
-            print(f"Book with title {title} has been updated.")
+            print(f"Book with title '{old_title}' has been updated.")
         else:
-            print(f"Book with title {title} not found.")
+            print(f"Book with title '{old_title}' not found.")
 
     def check_availability(self, title):
         if title in self.df.index:
