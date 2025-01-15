@@ -23,7 +23,11 @@ if __name__ == '__main__':
     #librarian.update_book('benjamin','Philip','Philip','Philip',8,8)
     #librarian.check_availability('benjamin')
     #librarian.get_all_books()
-
+    #librarian.lend_book('benjamin','adir','adir',5555)
+    #librarian.return_book('benjamin')
+    #librarian.remove_from_waiting_list('benjamin','adir',5555)
+    #librarian.add_to_waiting_list('benjamin','adir','adir',5555)
+    #librarian.get_waiting_list('benjamin')
 
 
 
