@@ -1,115 +1,203 @@
 import pandas as pd
-from BookSearcher import BookSearcher
-from WaitingList import WaitingList
-
+from BookFactory import BookFactory
 
 class Librarian:
     def __init__(self, csv_file):
         self.csv_file = csv_file
-        self.df = pd.read_csv(csv_file)  # Read books data from the CSV
-        self.waiting_list = WaitingList()
+        self.df = pd.read_csv(csv_file)
 
-    def _update_is_loaned_and_available(self):
-        """Private helper to update the 'is_loaned' and 'available' fields."""
-        self.df['is_loaned'] = self.df['copies'].apply(lambda x: 'Yes' if x == 0 else 'No')
-        self.df['available'] = self.df['copies'] - self.df['loaned']  # Assuming 'loaned' field tracks loaned books
-
-    def add_book(self, title, author, genre, year, copies):# dont i need to receive here a book object??? and then book.title etc. TO DO
-        # Create a new book as a DataFrame
-        new_book = pd.DataFrame({
-            'title': [title],
-            'author': [author],
-            'is_loaned': ['No' if copies > 0 else 'Yes'],  # Initially set to 'No' if copies > 0
-            'copies': [copies],
-            'genre': [genre],
-            'year': [year],
-            'available': [copies],
-            'loaned': [0]  # Assume no books are loaned initially
+    def add_book(self, title, author, copies, genre, year):
+        new_book = BookFactory.create_book(title, author, copies, genre, year)
+        new_book_df = pd.DataFrame({
+            'title': [new_book.title],
+            'author': [new_book.author],
+            'is_loaned': ['No'],  # Default value
+            'copies': [new_book.copies],
+            'genre': [new_book.genre],
+            'year': [new_book.year],
+            'available': [new_book.copies],  # Example logic for available copies
+            'waiting_list': [str([])]  # Serialize list as string
         })
 
-        # Append the new book to the existing DataFrame
-        self.df = pd.concat([self.df, new_book], ignore_index=True)
+        # Ensure columns align correctly
+        if set(new_book_df.columns) != set(self.df.columns):
+            raise ValueError("Column mismatch between new_book and self.df")
 
-        # Save the updated DataFrame back to the CSV file
+        # Concatenate and save
+        self.df = pd.concat([self.df, new_book_df], ignore_index=True)
         self.df.to_csv(self.csv_file, index=False)
+        print("Book added successfully")
 
-    def remove_book(self, book_title): #TO DO
-        """Remove a book by title."""
-        self.df = self.df[self.df['title'] != book_title]
-        self._update_is_loaned_and_available()
-        self.df.to_csv(self.csv_file, index=False)
-
-    def update_book(self, title, new_title=None, new_author=None, new_genre=None, new_year=None, new_copies=None): # TO DO
-        """Update a book's details."""
-        book_index = self.df[self.df['title'] == title].index
-
-        if not book_index.empty:
-            # Update book details if provided
-            if new_title:
-                self.df.at[book_index[0], 'title'] = new_title
-            if new_author:
-                self.df.at[book_index[0], 'author'] = new_author
-            if new_genre:
-                self.df.at[book_index[0], 'genre'] = new_genre
-            if new_year:
-                self.df.at[book_index[0], 'year'] = new_year
-            if new_copies is not None:
-                self.df.at[book_index[0], 'copies'] = new_copies
-
-            # Update the is_loaned and available fields
-            self._update_is_loaned_and_available()
-
+    def remove_book(self, title):
+        # Check if the title exists in the 'title' column
+        if title in self.df['title'].values:
+            # Remove rows where the title matches
+            self.df = self.df[self.df['title'] != title]
             # Save the updated DataFrame back to the CSV file
             self.df.to_csv(self.csv_file, index=False)
+            print("Book removed successfully")
+        else:
+            print(f"Book with title '{title}' not found")
+
+
+    def update_book(self, old_title, title=None, author=None, genre=None, year=None, copies=None):
+        # Check if the book with the old title exists
+        if old_title in self.df['title'].values:
+            # Find the index of the row to update
+            row_index = self.df[self.df['title'] == old_title].index[0]
+
+            # Update the fields if new values are provided
+            if title: self.df.at[row_index, 'title'] = title
+            if author: self.df.at[row_index, 'author'] = author
+            if genre: self.df.at[row_index, 'genre'] = genre
+            if year: self.df.at[row_index, 'year'] = year
+            if copies:
+                self.df.at[row_index, 'copies'] = copies
+                self.df.at[row_index, 'available'] = copies  # Update available copies as well
+
+            # Save the updated DataFrame to the CSV file
+            self.df.to_csv(self.csv_file, index=False)
+            print(f"Book with title '{old_title}' has been updated.")
+        else:
+            print(f"Book with title '{old_title}' not found.")
+
+    def check_availability(self, title):
+        # Check if the book with the given title exists
+        if title in self.df['title'].values:
+            # Locate the row index of the book
+            row_index = self.df[self.df['title'] == title].index[0]
+            # Retrieve the number of available copies
+            available = self.df.at[row_index, 'available']
+            print(f"Book '{title}' has {available} copies available.")
         else:
             print(f"Book with title '{title}' not found.")
 
-    def loan_book(self, book_title, user):# need to check  who to loan??? is it a user? a librarian? what is is?
-        """Loan a book to a user."""
-        book_index = self.df[self.df['title'] == book_title].index
-
-        if not book_index.empty:
-            book = self.df.iloc[book_index[0]]
-            if book['is_loaned'] == 'Yes':
-                print(f"'{book_title}' is already loaned out.")
-                self.waiting_list.add_to_waitlist(user, book_title)
-            else:
-                print(f"'{book_title}' has been loaned to {user.username}.")
-                # Update book status
-                self.df.at[book_index[0], 'loaned'] += 1
-                self.df.at[book_index[0], 'available'] -= 1
-                if self.df.at[book_index[0], 'available'] == 0:
-                    self.df.at[book_index[0], 'is_loaned'] = 'Yes'
-                self.df.to_csv(self.csv_file, index=False)
-        else:
-            print(f"Book with title '{book_title}' not found.")
-
-    def return_book(self, book_title, user):
-        """Return a loaned book."""
-        book_index = self.df[self.df['title'] == book_title].index
-
-        if not book_index.empty:
-            book = self.df.iloc[book_index[0]]
-            if book['loaned'] > 0:
-                print(f"'{book_title}' has been returned by {user.username}.")
-                # Update book status
-                self.df.at[book_index[0], 'loaned'] -= 1
-                self.df.at[book_index[0], 'available'] += 1
-                if self.df.at[book_index[0], 'available'] > 0:
-                    self.df.at[book_index[0], 'is_loaned'] = 'No'
-                self.df.to_csv(self.csv_file, index=False)
-                # Notify user in the waiting list (if any)
-                self.waiting_list.notify_user()
-            else:
-                print(f"Book '{book_title}' wasn't loaned out.")
-        else:
-            print(f"Book with title '{book_title}' not found.")
-
-    def search_books(self, query, search_type="name"):
-        """Search for books based on the query and search type."""
-        searcher = BookSearcher()
-        return searcher.search(self.df, query, search_type)
 
     def get_all_books(self):
-        """Get all books in the library."""
-        return self.df
+        print(self.df[['title', 'author', 'is_loaned', 'copies', 'genre', 'year', 'available', 'waiting_list']])
+
+    def lend_book(self, title, name, email, phone_num):
+        # Check if the book exists in the DataFrame
+        if title in self.df['title'].values:
+            # Locate the row index of the book
+            row_index = self.df[self.df['title'] == title].index[0]
+
+            # Check if the book is available for lending
+            if self.df.at[row_index, 'available'] > 0:
+                # Decrease the number of available copies
+                self.df.at[row_index, 'available'] -= 1
+
+                # If no copies are available, mark the book as loaned
+                if self.df.at[row_index, 'available'] == 0:
+                    self.df.at[row_index, 'is_loaned'] = 'Yes'
+
+                print(f"Book '{self.df.at[row_index, 'title']}' has been lent.")
+                self.df.to_csv(self.csv_file, index=False)
+            else:
+                print(f"Book '{self.df.at[row_index, 'title']}' is not available. Adding client to waiting list.")
+                # Add the client to the waiting list
+                self.add_to_waiting_list(title, name, email, phone_num)
+        else:
+            print(f"Book with title '{title}' not found.")
+
+    def return_book(self, title):
+        # Check if the book exists in the DataFrame
+        if title in self.df['title'].values:
+            # Locate the row index of the book
+            row_index = self.df[self.df['title'] == title].index[0]
+
+            # Increase the available copies by 1
+            self.df.at[row_index, 'available'] += 1
+
+            # If the book was previously loaned out, mark it as not loaned
+            if self.df.at[row_index, 'is_loaned'] == 'Yes':
+                self.df.at[row_index, 'is_loaned'] = 'No'
+
+            # Print confirmation message
+            print(f"Book '{self.df.at[row_index, 'title']}' has been returned.")
+
+            # Save the updated DataFrame to the CSV file
+            self.df.to_csv(self.csv_file, index=False)
+
+            # Notify the user that the book has been returned
+            #self.notify_user(title)
+        else:
+            print(f"Book with title '{title}' not found.")
+
+
+    def add_to_waiting_list(self, title, name, email, phone_num):
+        # Check if the book exists in the DataFrame
+        if title in self.df['title'].values:
+            # Locate the row index of the book
+            row_index = self.df[self.df['title'] == title].index[0]
+
+            # Retrieve the current waiting list (assuming it's stored as a string of a list)
+            waiting_list = eval(self.df.at[row_index, 'waiting_list'])
+
+            # Append the new user to the waiting list
+            waiting_list.append({'name': name, 'email': email, 'phone_num': phone_num})
+
+            # Update the waiting list back into the DataFrame
+            self.df.at[row_index, 'waiting_list'] = str(waiting_list)
+
+            # Save the updated DataFrame to the CSV file
+            self.df.to_csv(self.csv_file, index=False)
+            print(f"User '{name}' added to waiting list for '{self.df.at[row_index, 'title']}'.")
+        else:
+            print(f"Book with title '{title}' not found.")
+
+    def get_waiting_list(self, title):
+        # Check if the book exists in the DataFrame
+        if title in self.df['title'].values:
+            # Locate the row index of the book
+            row_index = self.df[self.df['title'] == title].index[0]
+
+            # Deserialize the waiting list (convert string to list of dictionaries)
+            waiting_list = eval(self.df.at[row_index, 'waiting_list'])
+
+            # Print the waiting list for the given book
+            print(f"Waiting list for '{title}': {waiting_list}")
+        else:
+            print(f"Book with title '{title}' not found.")
+
+    def remove_from_waiting_list(self, title, name, phone_num):
+        # Check if the book exists in the DataFrame
+        if title in self.df['title'].values:
+            # Locate the row index of the book
+            row_index = self.df[self.df['title'] == title].index[0]
+
+            # Deserialize the waiting list (convert string to list of dictionaries)
+            waiting_list = eval(self.df.at[row_index, 'waiting_list'])
+
+            # Check if the user is in the waiting list
+            user_found = False
+            for user in waiting_list:
+                if user['name'] == name and user['phone_num'] == phone_num:
+                    waiting_list.remove(user)
+                    user_found = True
+                    break
+
+            if user_found:
+                # Re-serialize the updated waiting list back into the DataFrame
+                self.df.at[row_index, 'waiting_list'] = str(waiting_list)
+                self.df.to_csv(self.csv_file, index=False)
+                print(f"'{name}' removed from waiting list for '{self.df.at[row_index, 'title']}'.")
+            else:
+                print(
+                    f"'{name}' with phone number '{phone_num}' is not in the waiting list for '{self.df.at[row_index, 'title']}'.")
+        else:
+            print(f"Book with title '{title}' not found.")
+
+    def notify_user(self, title):
+        if title in self.df['title'].values:
+            waiting_list = self.df.at[title, 'waiting_list']
+            for name in waiting_list:
+                pass
+
+
+    def logout(self):
+        pass
+
+
+
+
