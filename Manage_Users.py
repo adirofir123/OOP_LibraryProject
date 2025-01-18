@@ -7,6 +7,7 @@ import pandas as pd
 class Manage_Users:
     #make singleton
     def __init__(self):
+        self.username = None
         if os.stat('user.csv').st_size == 0:# check if the cvs is empty
             self.df=pd.DataFrame(columns=['username','password']) # create columns to df
             self.df.to_csv('user.csv',index=False) #save the df as csv
@@ -15,6 +16,7 @@ class Manage_Users:
 
     def printdata(self):
         print(self.df)
+
     def give_dic(self,username,encoded_password): # return dic of user filed for df
         dic={
             "username":username,
@@ -34,6 +36,7 @@ class Manage_Users:
             print("Username already taken")
 
     def login(self,username,password):
+        self.username=username
         encoded_password = hashlib.sha256(password.encode('utf-8')).hexdigest() # do hash to password
         match=self.df[(self.df["username"]==username) & (self.df["password"]==encoded_password)]  # return sub df, if empty the password or username incorrect
         if not match.empty:
