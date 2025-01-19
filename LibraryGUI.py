@@ -1,9 +1,11 @@
 import tkinter as tk
 from tkinter import messagebox
 
+import pandas as pd
+
 from Librarian import Librarian
 from Manage_Users import Manage_Users
-
+from search import *
 
 class LibraryApp:
     def __init__(self, root):
@@ -122,7 +124,41 @@ class LibraryApp:
 
     def perform_search(self, search_by, term):
         # Placeholder: Replace with actual search logic
-        messagebox.showinfo("Search", f"Searching for {term} by {search_by}")
+        df_books=pd.read_csv("Books.csv")
+        strategy_a = SearchByTitle()
+        strategy_b = SearchByAuthor()
+        strategy_c = SearchByGenre()
+        context_search = ContextSearchSTRATEGY(strategy_a)
+        if(search_by.lower() == "title"):
+            sub_df = context_search.execute_strategy(df_books, term)
+            sub_df = sub_df.iloc[:, :3].head(1)
+            if sub_df.empty:
+                messagebox.showinfo("eror ", "no book found")
+            else:
+                sub_df = sub_df.iloc[:, :3].head(1)
+                sub_df = sub_df.to_string(index=False)
+                messagebox.showinfo("book was found",sub_df)
+        if(search_by.lower() == "author"):
+            context_search.set_strategy(strategy_b)
+            sub_df = context_search.execute_strategy(df_books, term)
+            if sub_df.empty:
+                messagebox.showinfo("eror ", "no book found")
+            else:
+                sub_df = sub_df.iloc[:, :3].head(1)
+                sub_df = sub_df.to_string(index=False)
+                messagebox.showinfo("book was found", sub_df)
+        if(search_by.lower() == "genre"):
+            context_search.set_strategy(strategy_c)
+            sub_df = context_search.execute_strategy(df_books, term)
+            if sub_df.empty:
+                messagebox.showinfo("eror ","no book found")
+            else:
+                sub_df = sub_df.iloc[:, :3].head(10)
+                sub_df = sub_df.to_string(index=False)
+                messagebox.showinfo("books was found", sub_df)
+
+
+
 
     def add_book_screen(self):
         self.clear_window()

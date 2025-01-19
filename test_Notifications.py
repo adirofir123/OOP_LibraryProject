@@ -4,7 +4,7 @@ from Notifications import *
 
 
 class TestNotify(TestCase):
-    # not orignal test just a script for eye check
+    # not orignal test just a
     def test_notify(self):
         user=Manage_Users()
         user.login('jhon', '932')
