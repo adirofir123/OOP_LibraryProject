@@ -396,18 +396,20 @@ class LibraryApp:
         title_entry = tk.Entry(self.root)
         title_entry.pack()
 
-
         def return_book():
             title = title_entry.get()
-
             try:
-                self.librarian.return_book(title)
-                messagebox.showinfo("Success", f"Book '{title}' returned'!")
-                logger.info("Book returned successfully")
-                self.main_menu()
+                status = self.librarian.return_book(title)
+                if status == "success":
+                    messagebox.showinfo("Success", f"Book '{title}' returned successfully!")
+                    logger.info(f"Book returned successfully")
+                    self.main_menu()
+                else:
+                    messagebox.showerror("Error", f"Book '{title}' not found.")
+                    logger.info(f"Book returned fail")
             except Exception as e:
                 messagebox.showerror("Error", f"Failed to return book: {e}")
-                logger.info("Book returned fail")
+                logger.info(f"Book returned fail")
 
         tk.Button(self.root, text="Return Book", command=return_book).pack(pady=10)
         tk.Button(self.root, text="Back", command=self.main_menu).pack(pady=5)
@@ -415,7 +417,6 @@ class LibraryApp:
     def add_to_waiting_list_screen(self):
         self.clear_window()
         tk.Label(self.root, text="Add to Waiting List", font=("Arial", 16)).pack(pady=10)
-
         tk.Label(self.root, text="Title:").pack()
         title_entry = tk.Entry(self.root)
         title_entry.pack()

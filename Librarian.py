@@ -86,30 +86,25 @@ class Librarian:
                 return "waiting_list"  # Return a message indicating the client was added to the waiting list
         else:
             print(f"Book with title '{title}' not found.")
-            return "not_found"  # Return a message indicating the book was not found
+            return "not_found"
 
     def return_book(self, title):
         if title in self.df['title'].values:
             row_index = self.df[self.df['title'] == title].index[0]
 
-            # Increase the available copies by 1
             self.df.at[row_index, 'available'] += 1
 
-            # If the book was previously loaned out, mark it as not loaned
             if self.df.at[row_index, 'is_loaned'] == 'Yes':
                 self.df.at[row_index, 'is_loaned'] = 'No'
 
-            # Print confirmation message
             print(f"Book '{self.df.at[row_index, 'title']}' has been returned.")
 
-            # Save the updated DataFrame to the CSV file
             self.df.to_csv(self.csv_file, index=False)
 
-            # Notify the user that the book has been returned
-            #self.notify_user(title)
+            return "success"
         else:
             print(f"Book with title '{title}' not found.")
-
+            return "fail"
 
     def add_to_waiting_list(self, title, name, email, phone_num):
         # Check if the book exists in the DataFrame
