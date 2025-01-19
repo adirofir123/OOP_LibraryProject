@@ -13,19 +13,19 @@ class SearchSTRATEGY(ABC):
 class SearchByTitle(SearchSTRATEGY):#srategy a
     def search(self, df, search_field) -> DataFrame:
         sub_df = df[df['title']==search_field]
-        print("	Search book " + search_field +"by name completed successfully")
+        #print("	Search book " + search_field +"by name completed successfully")
         return sub_df
 
 class SearchByAuthor(SearchSTRATEGY):#srategy b
     def search(self, df, search_field) -> DataFrame:
         sub_df = df[df['author']==search_field]
-        print("	Search book " + search_field + "by author name completed successfully")
+        #print("	Search book " + search_field + "by author name completed successfully")
         return sub_df
 
 class SearchByGenre(SearchSTRATEGY):#srategy c
     def search(self, df, search_field) -> DataFrame:
         sub_df = df[df['genre'] == search_field]
-        print("	Search book " + search_field + "by category completed successfully")
+        #print("	Search book " + search_field + "by category completed successfully")
         return sub_df
 
 # the class that use strategy and can change the used strategy
