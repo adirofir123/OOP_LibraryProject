@@ -1,6 +1,8 @@
+import sys
 import tkinter as tk
 from tkinter import messagebox
 
+from Notifications import*
 import pandas as pd
 
 from Librarian import Librarian
@@ -104,6 +106,15 @@ class LibraryApp:
 
         for text, command in options:
             tk.Button(self.root, text=text, command=command, width=25).pack(pady=5)
+    def notification(self,book):
+        obs = LibrianObserver(self.manager.username)
+        notify = Notify()
+        notify.register(obs)
+        df=pd.read_csv("book")
+        if not df.loc[df["title"] == book, df.columns[-1]].empty:
+            str_notify=notify.notify(book)
+            messagebox.showinfo("notify", str_notify)
+
     def display3buttons(self):
         self.clear_window()
         df_books = pd.read_csv("Books.csv")

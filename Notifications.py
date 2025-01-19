@@ -9,7 +9,7 @@ class LibrianObserver(Observer): # use for register in Notify
     def __init__(self,name):
         self.name=name
     def notify(self,book):
-        print(self.name+ " please get notice that the book: "+ book+" return, please check the waiting list for these book ")
+        return self.name+ " please get notice that the book: "+ book+" return, please check the waiting list for these book "
 
 # in notify neet to set the book that return but still have a waiting list
 # LibrianObserver(Observer) need the name of current username get by username object  see the test for example
