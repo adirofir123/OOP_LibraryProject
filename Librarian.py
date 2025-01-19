@@ -131,7 +131,7 @@ class Librarian:
         else:
             print(f"Book with title '{title}' not found.")
 
-    def remove_from_waiting_list(self, title, name, phone_num):
+    def remove_from_waiting_list(self, title, name):
         if title in self.df['title'].values:
             row_index = self.df[self.df['title'] == title].index[0]
 
@@ -139,7 +139,7 @@ class Librarian:
 
             user_found = False
             for user in waiting_list:
-                if user['name'] == name and user['phone_num'] == phone_num:
+                if user['name'] == name:
                     waiting_list.remove(user)
                     user_found = True
                     break
@@ -151,7 +151,7 @@ class Librarian:
                 return "success"
             else:
                 print(
-                    f"'{name}' with phone number '{phone_num}' is not in the waiting list for '{self.df.at[row_index, 'title']}'.")
+                    f"'{name}' is not in the waiting list for '{self.df.at[row_index, 'title']}'.")
                 return "fail"
         else:
             print(f"Book with title '{title}' not found.")
