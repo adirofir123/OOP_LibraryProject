@@ -1,10 +1,16 @@
 import tkinter as tk
 from tkinter import messagebox
 
+from Librarian import Librarian
+from Manage_Users import Manage_Users
+
+
 class LibraryApp:
     def __init__(self, root):
         self.root = root
         self.root.title("Library Management System")
+        self.manager = Manage_Users()
+        self.librarian = Librarian('books.csv')
 
         # Welcome Screen
         self.welcome_screen()
@@ -34,7 +40,16 @@ class LibraryApp:
         password_entry = tk.Entry(self.root, show="*")
         password_entry.pack()
 
-        tk.Button(self.root, text="Log In", command=lambda: self.main_menu()).pack(pady=10)
+        def attempt_login():
+            username = username_entry.get()
+            password = password_entry.get()
+            if self.manager.login(username, password):
+                messagebox.showinfo("Success", "Login successful!")
+                self.main_menu()
+            else:
+                messagebox.showerror("Error", "Login failed. Incorrect username or password.")
+
+        tk.Button(self.root, text="Log In", command=attempt_login).pack(pady=10)
         tk.Button(self.root, text="Back", command=self.welcome_screen).pack(pady=5)
 
     def register_screen(self):
@@ -50,7 +65,16 @@ class LibraryApp:
         password_entry = tk.Entry(self.root, show="*")
         password_entry.pack()
 
-        tk.Button(self.root, text="Register", command=lambda: messagebox.showinfo("Info", "User Registered Successfully")).pack(pady=10)
+        def attempt_register():
+            username = username_entry.get()
+            password = password_entry.get()
+            if self.manager.signup(username, password):
+                messagebox.showinfo("Success", "User registered successfully!")
+                self.welcome_screen()
+            else:
+                messagebox.showerror("Error", "Username already taken.")
+
+        tk.Button(self.root, text="Register", command=attempt_register).pack(pady=10)
         tk.Button(self.root, text="Back", command=self.welcome_screen).pack(pady=5)
 
     def main_menu(self):
@@ -124,12 +148,23 @@ class LibraryApp:
         year_entry = tk.Entry(self.root)
         year_entry.pack()
 
-        tk.Button(self.root, text="Add Book", command=lambda: self.add_book(title_entry.get(), author_entry.get(), copies_entry.get(), genre_entry.get(), year_entry.get())).pack(pady=10)
-        tk.Button(self.root, text="Back", command=self.main_menu).pack(pady=5)
+        def add_book():
+            title = title_entry.get()
+            author = author_entry.get()
+            copies = copies_entry.get()
+            genre = genre_entry.get()
+            year = year_entry.get()
 
-    def add_book(self, title, author, copies, genre, year):
-        # Placeholder: Replace with actual add book logic
-        messagebox.showinfo("Add Book", f"Added book: {title}, {author}, {copies}, {genre}, {year}")
+            try:
+                # Add the book using the Librarian's add_book method
+                self.librarian.add_book(title, author, int(copies), genre, int(year))
+                messagebox.showinfo("Success", f"Book '{title}' added successfully!")
+                self.main_menu()  # Return to the main menu after adding the book
+            except Exception as e:
+                messagebox.showerror("Error", f"Failed to add book: {e}")
+
+        tk.Button(self.root, text="Add Book", command=add_book).pack(pady=10)
+        tk.Button(self.root, text="Back", command=self.main_menu).pack(pady=5)
 
     def remove_book_screen(self):
         self.clear_window()
@@ -139,12 +174,17 @@ class LibraryApp:
         title_entry = tk.Entry(self.root)
         title_entry.pack()
 
-        tk.Button(self.root, text="Remove Book", command=lambda: self.remove_book(title_entry.get())).pack(pady=10)
-        tk.Button(self.root, text="Back", command=self.main_menu).pack(pady=5)
+        def remove_book():
+            title = title_entry.get()
+            try:
+                self.librarian.remove_book(title)
+                messagebox.showinfo("Success", f"Book '{title}' removed successfully!")
+                self.main_menu()  # Return to the main menu after removing the book
+            except Exception as e:
+                messagebox.showerror("Error", f"Failed to remove book: {e}")
 
-    def remove_book(self, title):
-        # Placeholder: Replace with actual remove book logic
-        messagebox.showinfo("Remove Book", f"Removed book: {title}")
+        tk.Button(self.root, text="Remove Book", command=remove_book).pack(pady=10)
+        tk.Button(self.root, text="Back", command=self.main_menu).pack(pady=5)
 
     def update_book_screen(self):
         self.clear_window()
@@ -174,12 +214,23 @@ class LibraryApp:
         copies_entry = tk.Entry(self.root)
         copies_entry.pack()
 
-        tk.Button(self.root, text="Update Book", command=lambda: self.update_book(old_title_entry.get(), new_title_entry.get(), author_entry.get(), genre_entry.get(), year_entry.get(), copies_entry.get())).pack(pady=10)
-        tk.Button(self.root, text="Back", command=self.main_menu).pack(pady=5)
+        def update_book():
+            old_title = old_title_entry.get()
+            new_title = new_title_entry.get()
+            author = author_entry.get()
+            genre = genre_entry.get()
+            year = year_entry.get()
+            copies = copies_entry.get()
 
-    def update_book(self, old_title, new_title, author, genre, year, copies):
-        # Placeholder: Replace with actual update book logic
-        messagebox.showinfo("Update Book", f"Updated book: {old_title} -> {new_title}, {author}, {copies}, {genre}, {year}")
+            try:
+                self.librarian.update_book(old_title, new_title, author, genre, int(year), int(copies))
+                messagebox.showinfo("Success", f"Book '{old_title}' updated successfully!")
+                self.main_menu()  # Return to the main menu after updating the book
+            except Exception as e:
+                messagebox.showerror("Error", f"Failed to update book: {e}")
+
+        tk.Button(self.root, text="Update Book", command=update_book).pack(pady=10)
+        tk.Button(self.root, text="Back", command=self.main_menu).pack(pady=5)
 
     def check_availability_screen(self):
         self.clear_window()
@@ -190,21 +241,12 @@ class LibraryApp:
         title_entry = tk.Entry(self.root)
         title_entry.pack()
 
-        tk.Button(self.root, text="Check Availability",
-                  command=lambda: self.check_availability(title_entry.get())).pack(pady=10)
-        tk.Button(self.root, text="Back", command=self.main_menu).pack(pady=5)
+        def check_availability():
+            title = title_entry.get()
+            self.librarian.check_availability(title)
 
-    def check_availability(self, title):
-        if title:
-            # Placeholder: Replace with actual logic to check availability from a database or list
-            # Simulating availability result
-            is_available = True  # Example result
-            if is_available:
-                messagebox.showinfo("Check Availability", f"The book '{title}' is available.")
-            else:
-                messagebox.showinfo("Check Availability", f"The book '{title}' is not available.")
-        else:
-            messagebox.showwarning("Warning", "Title cannot be empty.")
+        tk.Button(self.root, text="Check Availability", command=check_availability).pack(pady=10)
+        tk.Button(self.root, text="Back", command=self.main_menu).pack(pady=5)
 
     def lend_book_screen(self):
         self.clear_window()
@@ -226,25 +268,43 @@ class LibraryApp:
         phone_entry = tk.Entry(self.root)
         phone_entry.pack()
 
-        tk.Button(
-            self.root,
-            text="Lend Book",
-            command=lambda: self.lend_book(
-                title_entry.get(), name_entry.get(), email_entry.get(), phone_entry.get()
-            )
-        ).pack(pady=10)
+        def lend_book():
+            title = title_entry.get()
+            name = name_entry.get()
+            email = email_entry.get()
+            phone_num = phone_entry.get()
 
+            try:
+                self.librarian.lend_book(title, name, email, phone_num)
+                messagebox.showinfo("Success", f"Book '{title}' lent to '{name}'!")
+                self.main_menu()  # Return to the main menu after lending the book
+            except Exception as e:
+                messagebox.showerror("Error", f"Failed to lend book: {e}")
+
+        tk.Button(self.root, text="Lend Book", command=lend_book).pack(pady=10)
         tk.Button(self.root, text="Back", command=self.main_menu).pack(pady=5)
-
-    def lend_book(self, title, username):
-        # Placeholder: Replace with actual lend book logic
-        messagebox.showinfo("Lend Book", f"Lent book '{title}' to user '{username}'")
 
     def show_all_books_screen(self):
         self.clear_window()
         tk.Label(self.root, text="Library Books", font=("Arial", 16)).pack(pady=10)
-        # Placeholder for book display (should be replaced with actual book list)
-        tk.Label(self.root, text="Displaying all books...").pack(pady=10)
+
+        books = self.librarian.show_all_books()  # This will get the list of all books
+
+        if not books:
+            tk.Label(self.root, text="No books found!").pack(pady=10)
+        else:
+            # Create a text box to display the list of books
+            text_widget = tk.Text(self.root, width=50, height=10, wrap="word")
+            text_widget.pack(pady=10)
+            text_widget.insert(tk.END, "Title | Author | Genre | Year | Copies\n")
+            text_widget.insert(tk.END, "-" * 50 + "\n")
+
+            for book in books:
+                text_widget.insert(tk.END,
+                                   f"{book['title']} | {book['author']} | {book['genre']} | {book['year']} | {book['copies']}\n")
+
+            text_widget.config(state=tk.DISABLED)  # Make the text widget read-only
+
         tk.Button(self.root, text="Back", command=self.main_menu).pack(pady=5)
 
     def return_book_screen(self):
@@ -259,13 +319,19 @@ class LibraryApp:
         username_entry = tk.Entry(self.root)
         username_entry.pack()
 
-        tk.Button(self.root, text="Return Book",
-                  command=lambda: self.return_book(title_entry.get(), username_entry.get())).pack(pady=10)
-        tk.Button(self.root, text="Back", command=self.main_menu).pack(pady=5)
+        def return_book():
+            title = title_entry.get()
+            username = username_entry.get()
 
-    def return_book(self, title, username):
-        # Placeholder: Replace with actual return book logic
-        messagebox.showinfo("Return Book", f"Returned book '{title}' from user '{username}'")
+            try:
+                self.librarian.return_book(title, username)
+                messagebox.showinfo("Success", f"Book '{title}' returned by '{username}'!")
+                self.main_menu()  # Return to the main menu after returning the book
+            except Exception as e:
+                messagebox.showerror("Error", f"Failed to return book: {e}")
+
+        tk.Button(self.root, text="Return Book", command=return_book).pack(pady=10)
+        tk.Button(self.root, text="Back", command=self.main_menu).pack(pady=5)
 
     def add_to_waiting_list_screen(self):
         self.clear_window()
@@ -279,13 +345,19 @@ class LibraryApp:
         username_entry = tk.Entry(self.root)
         username_entry.pack()
 
-        tk.Button(self.root, text="Add to Waiting List",
-                  command=lambda: self.add_to_waiting_list(title_entry.get(), username_entry.get())).pack(pady=10)
-        tk.Button(self.root, text="Back", command=self.main_menu).pack(pady=5)
+        def add_to_waiting_list():
+            title = title_entry.get()
+            username = username_entry.get()
 
-    def add_to_waiting_list(self, title, username):
-        # Placeholder: Replace with actual waiting list logic
-        messagebox.showinfo("Waiting List", f"Added '{username}' to the waiting list for '{title}'")
+            try:
+                self.librarian.add_to_waiting_list(title, username)
+                messagebox.showinfo("Success", f"Added '{username}' to the waiting list for '{title}'!")
+                self.main_menu()  # Return to the main menu after adding to the waiting list
+            except Exception as e:
+                messagebox.showerror("Error", f"Failed to add to waiting list: {e}")
+
+        tk.Button(self.root, text="Add to Waiting List", command=add_to_waiting_list).pack(pady=10)
+        tk.Button(self.root, text="Back", command=self.main_menu).pack(pady=5)
 
     def remove_from_waiting_list_screen(self):
         self.clear_window()
@@ -299,14 +371,19 @@ class LibraryApp:
         username_entry = tk.Entry(self.root)
         username_entry.pack()
 
-        tk.Button(self.root, text="Remove from Waiting List",
-                  command=lambda: self.remove_from_waiting_list(title_entry.get(), username_entry.get())).pack(
-            pady=10)
-        tk.Button(self.root, text="Back", command=self.main_menu).pack(pady=5)
+        def remove_from_waiting_list():
+            title = title_entry.get()
+            username = username_entry.get()
 
-    def remove_from_waiting_list(self, title, username):
-        # Placeholder: Replace with actual remove logic
-        messagebox.showinfo("Waiting List", f"Removed '{username}' from the waiting list for '{title}'")
+            try:
+                self.librarian.remove_from_waiting_list(title, username)
+                messagebox.showinfo("Success", f"Removed '{username}' from the waiting list for '{title}'!")
+                self.main_menu()  # Return to the main menu after removal
+            except Exception as e:
+                messagebox.showerror("Error", f"Failed to remove from waiting list: {e}")
+
+        tk.Button(self.root, text="Remove from Waiting List", command=remove_from_waiting_list).pack(pady=10)
+        tk.Button(self.root, text="Back", command=self.main_menu).pack(pady=5)
 
     def show_waiting_list_screen(self):
         self.clear_window()
@@ -316,13 +393,19 @@ class LibraryApp:
         title_entry = tk.Entry(self.root)
         title_entry.pack()
 
-        tk.Button(self.root, text="Show Waiting List",
-                  command=lambda: self.show_waiting_list(title_entry.get())).pack(pady=10)
-        tk.Button(self.root, text="Back", command=self.main_menu).pack(pady=5)
+        def show_waiting_list():
+            title = title_entry.get()
+            waiting_list = self.librarian.show_waiting_list(title)
 
-    def show_waiting_list(self, title):
-        # Placeholder: Replace with actual waiting list display logic
-        messagebox.showinfo("Waiting List", f"Waiting list for '{title}'")
+            if not waiting_list:
+                messagebox.showinfo("Waiting List", f"No one is waiting for '{title}'")
+            else:
+                # Display the waiting list
+                waiting_list_str = "\n".join(waiting_list)
+                messagebox.showinfo("Waiting List", f"Waiting list for '{title}':\n{waiting_list_str}")
+
+        tk.Button(self.root, text="Show Waiting List", command=show_waiting_list).pack(pady=10)
+        tk.Button(self.root, text="Back", command=self.main_menu).pack(pady=5)
 
     def notify_user_screen(self):
         self.clear_window()
@@ -332,13 +415,17 @@ class LibraryApp:
         username_entry = tk.Entry(self.root)
         username_entry.pack()
 
-        tk.Button(self.root, text="Notify User", command=lambda: self.notify_user(username_entry.get())).pack(
-            pady=10)
-        tk.Button(self.root, text="Back", command=self.main_menu).pack(pady=5)
+        def notify_user():
+            username = username_entry.get()
+            try:
+                self.librarian.notify_user(username)
+                messagebox.showinfo("Success", f"Notification sent to '{username}'!")
+                self.main_menu()  # Return to the main menu after notifying the user
+            except Exception as e:
+                messagebox.showerror("Error", f"Failed to notify user: {e}")
 
-    def notify_user(self, username):
-        # Placeholder: Replace with actual notify logic
-        messagebox.showinfo("Notify User", f"Notification sent to '{username}'")
+        tk.Button(self.root, text="Notify User", command=notify_user).pack(pady=10)
+        tk.Button(self.root, text="Back", command=self.main_menu).pack(pady=5)
 
     def logout(self):
         if messagebox.askyesno("Logout", "Are you sure you want to logout?"):
