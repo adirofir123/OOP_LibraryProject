@@ -74,7 +74,8 @@ class Librarian:
 
 
     def get_all_books(self):
-        print(self.df[['title', 'author', 'is_loaned', 'copies', 'genre', 'year', 'available', 'waiting_list']])
+        return self.df[['title', 'author', 'is_loaned', 'copies', 'genre', 'year', 'available', 'waiting_list']]
+
 
     def lend_book(self, title, name, email, phone_num):
         # Check if the book exists in the DataFrame
