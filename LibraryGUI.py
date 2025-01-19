@@ -6,6 +6,7 @@ import pandas as pd
 from Librarian import Librarian
 from Manage_Users import Manage_Users
 from search import *
+from logger import logger
 
 class LibraryApp:
     def __init__(self, root):
@@ -14,7 +15,6 @@ class LibraryApp:
         self.manager = Manage_Users()
         self.librarian = Librarian('books.csv')
 
-        # Welcome Screen
         self.welcome_screen()
 
     def welcome_screen(self):
@@ -23,7 +23,7 @@ class LibraryApp:
         label = tk.Label(self.root, text="Welcome to Library Management System", font=("Arial", 16))
         label.pack(pady=20)
 
-        login_button = tk.Button(self.root, text="Log In", command=self.login_screen, width=20)
+        login_button = tk.Button(self.root, text="Login", command=self.login_screen, width=20)
         login_button.pack(pady=10)
 
         register_button = tk.Button(self.root, text="Register", command=self.register_screen, width=20)
@@ -32,7 +32,7 @@ class LibraryApp:
     def login_screen(self):
         self.clear_window()
 
-        tk.Label(self.root, text="Log In", font=("Arial", 14)).pack(pady=10)
+        tk.Label(self.root, text="Login", font=("Arial", 14)).pack(pady=10)
 
         tk.Label(self.root, text="Username:").pack()
         username_entry = tk.Entry(self.root)
@@ -47,11 +47,14 @@ class LibraryApp:
             password = password_entry.get()
             if self.manager.login(username, password):
                 messagebox.showinfo("Success", "Login successful!")
+                logger.info("logged in successfully")
                 self.main_menu()
             else:
                 messagebox.showerror("Error", "Login failed. Incorrect username or password.")
+                logger.info("logged in fail")
 
-        tk.Button(self.root, text="Log In", command=attempt_login).pack(pady=10)
+
+        tk.Button(self.root, text="Login", command=attempt_login).pack(pady=10)
         tk.Button(self.root, text="Back", command=self.welcome_screen).pack(pady=5)
 
     def register_screen(self):
@@ -72,9 +75,12 @@ class LibraryApp:
             password = password_entry.get()
             if self.manager.signup(username, password):
                 messagebox.showinfo("Success", "User registered successfully!")
+                logger.info("registered successfully")
                 self.welcome_screen()
             else:
                 messagebox.showerror("Error", "Username already taken.")
+                logger.info("registered fail")
+
 
         tk.Button(self.root, text="Register", command=attempt_register).pack(pady=10)
         tk.Button(self.root, text="Back", command=self.welcome_screen).pack(pady=5)
@@ -91,13 +97,13 @@ class LibraryApp:
             ("Search Book", self.search_book_screen),
             ("Check Availability", self.check_availability_screen),
             ("Lend Book", self.lend_book_screen),
-            ("Show All Books", self.show_all_books_screen),
+            ("View Books", self.show_all_books_screen),
             ("Return Book", self.return_book_screen),
             ("Add to Waiting List", self.add_to_waiting_list_screen),
             ("Remove from Waiting List", self.remove_from_waiting_list_screen),
             ("Show Waiting List", self.show_waiting_list_screen),
             ("Notify User", self.notify_user_screen),
-            ("Log Out", self.logout)
+            ("Logout", self.logout)
         ]
 
         for text, command in options:
@@ -123,39 +129,45 @@ class LibraryApp:
         tk.Button(self.root, text="Back", command=self.main_menu).pack(pady=5)
 
     def perform_search(self, search_by, term):
-        # Placeholder: Replace with actual search logic
         df_books=pd.read_csv("Books.csv")
         strategy_a = SearchByTitle()
         strategy_b = SearchByAuthor()
         strategy_c = SearchByGenre()
         context_search = ContextSearchSTRATEGY(strategy_a)
-        if(search_by.lower() == "title"):
+        if search_by.lower() == "title":
             sub_df = context_search.execute_strategy(df_books, term)
             sub_df = sub_df.iloc[:, :3].head(1)
             if sub_df.empty:
-                messagebox.showinfo("eror ", "no book found")
+                messagebox.showinfo("error ", "no book found")
+                logger.info(f"Search Book '{term}' by name completed fail")
             else:
                 sub_df = sub_df.iloc[:, :3].head(1)
                 sub_df = sub_df.to_string(index=False)
                 messagebox.showinfo("book was found",sub_df)
-        if(search_by.lower() == "author"):
+                logger.info(f"Search Book '{term}' by name completed successfully")
+        if search_by.lower() == "author":
             context_search.set_strategy(strategy_b)
             sub_df = context_search.execute_strategy(df_books, term)
             if sub_df.empty:
-                messagebox.showinfo("eror ", "no book found")
+                messagebox.showinfo("error ", "no book found")
+                logger.info(f"Search Book '{term}' by author completed fail")
             else:
                 sub_df = sub_df.iloc[:, :3].head(1)
                 sub_df = sub_df.to_string(index=False)
                 messagebox.showinfo("book was found", sub_df)
-        if(search_by.lower() == "genre"):
+                logger.info(f"Search Book '{term}' by author completed successfully")
+        if search_by.lower() == "genre":
             context_search.set_strategy(strategy_c)
             sub_df = context_search.execute_strategy(df_books, term)
             if sub_df.empty:
-                messagebox.showinfo("eror ","no book found")
+                messagebox.showinfo("error ","no book found")
+                logger.info(f"Search Book '{term}' by genre completed fail")
             else:
                 sub_df = sub_df.iloc[:, :3].head(10)
                 sub_df = sub_df.to_string(index=False)
                 messagebox.showinfo("books was found", sub_df)
+                logger.info(f"Search Book '{term}' by genre completed successfully")
+
 
 
 
@@ -192,12 +204,14 @@ class LibraryApp:
             year = year_entry.get()
 
             try:
-                # Add the book using the Librarian's add_book method
                 self.librarian.add_book(title, author, int(copies), genre, int(year))
                 messagebox.showinfo("Success", f"Book '{title}' added successfully!")
-                self.main_menu()  # Return to the main menu after adding the book
+                logger.info("Book added successfully")
+                self.main_menu()
             except Exception as e:
                 messagebox.showerror("Error", f"Failed to add book: {e}")
+                logger.info("Book added fail")
+
 
         tk.Button(self.root, text="Add Book", command=add_book).pack(pady=10)
         tk.Button(self.root, text="Back", command=self.main_menu).pack(pady=5)
@@ -215,9 +229,12 @@ class LibraryApp:
             try:
                 self.librarian.remove_book(title)
                 messagebox.showinfo("Success", f"Book '{title}' removed successfully!")
-                self.main_menu()  # Return to the main menu after removing the book
+                logger.info("Book removed successfully")
+                self.main_menu()
             except Exception as e:
                 messagebox.showerror("Error", f"Failed to remove book: {e}")
+                logger.info("Book removed fail")
+
 
         tk.Button(self.root, text="Remove Book", command=remove_book).pack(pady=10)
         tk.Button(self.root, text="Back", command=self.main_menu).pack(pady=5)
@@ -261,9 +278,11 @@ class LibraryApp:
             try:
                 self.librarian.update_book(old_title, new_title, author, genre, int(year), int(copies))
                 messagebox.showinfo("Success", f"Book '{old_title}' updated successfully!")
-                self.main_menu()  # Return to the main menu after updating the book
+                logger.info("Book updated successfully")
+                self.main_menu()
             except Exception as e:
                 messagebox.showerror("Error", f"Failed to update book: {e}")
+                logger.info("Book updated fail")
 
         tk.Button(self.root, text="Update Book", command=update_book).pack(pady=10)
         tk.Button(self.root, text="Back", command=self.main_menu).pack(pady=5)
@@ -313,9 +332,11 @@ class LibraryApp:
             try:
                 self.librarian.lend_book(title, name, email, phone_num)
                 messagebox.showinfo("Success", f"Book '{title}' lent to '{name}'!")
-                self.main_menu()  # Return to the main menu after lending the book
+                logger.info("Book borrowed successfully")
+                self.main_menu()
             except Exception as e:
                 messagebox.showerror("Error", f"Failed to lend book: {e}")
+                logger.info("Book borrowed fail")
 
         tk.Button(self.root, text="Lend Book", command=lend_book).pack(pady=10)
         tk.Button(self.root, text="Back", command=self.main_menu).pack(pady=5)
@@ -328,8 +349,10 @@ class LibraryApp:
 
         if books.empty:  # Check if the DataFrame is empty
             tk.Label(self.root, text="No books found!").pack(pady=10)
+            logger.info("Displayed all books fail")
         else:
             # Create a text box to display the list of books
+            logger.info("Displayed all books successfully")
             text_widget = tk.Text(self.root, width=100, height=10, wrap="word")
             text_widget.pack(pady=10)
             text_widget.insert(tk.END, "Title | Author | Genre | Year | Copies\n")
@@ -358,9 +381,11 @@ class LibraryApp:
             try:
                 self.librarian.return_book(title)
                 messagebox.showinfo("Success", f"Book '{title}' returned'!")
-                self.main_menu()  # Return to the main menu after returning the book
+                logger.info("Book returned successfully")
+                self.main_menu()
             except Exception as e:
                 messagebox.showerror("Error", f"Failed to return book: {e}")
+                logger.info("Book returned fail")
 
         tk.Button(self.root, text="Return Book", command=return_book).pack(pady=10)
         tk.Button(self.root, text="Back", command=self.main_menu).pack(pady=5)
@@ -384,9 +409,12 @@ class LibraryApp:
             try:
                 self.librarian.add_to_waiting_list(title, username)
                 messagebox.showinfo("Success", f"Added '{username}' to the waiting list for '{title}'!")
-                self.main_menu()  # Return to the main menu after adding to the waiting list
+                logger.info(f"Added '{username}' to waiting list successfully")
+                self.main_menu()
             except Exception as e:
                 messagebox.showerror("Error", f"Failed to add to waiting list: {e}")
+                logger.info(f"Added '{username}' to waiting list fail")
+
 
         tk.Button(self.root, text="Add to Waiting List", command=add_to_waiting_list).pack(pady=10)
         tk.Button(self.root, text="Back", command=self.main_menu).pack(pady=5)
@@ -410,9 +438,11 @@ class LibraryApp:
             try:
                 self.librarian.remove_from_waiting_list(title, username)
                 messagebox.showinfo("Success", f"Removed '{username}' from the waiting list for '{title}'!")
-                self.main_menu()  # Return to the main menu after removal
+                logger.info(f"removed '{username}' from waiting list successfully")
+                self.main_menu()
             except Exception as e:
                 messagebox.showerror("Error", f"Failed to remove from waiting list: {e}")
+                logger.info(f"removed '{username}' from waiting list successfully")
 
         tk.Button(self.root, text="Remove from Waiting List", command=remove_from_waiting_list).pack(pady=10)
         tk.Button(self.root, text="Back", command=self.main_menu).pack(pady=5)
@@ -452,16 +482,24 @@ class LibraryApp:
             try:
                 self.librarian.notify_user(username)
                 messagebox.showinfo("Success", f"Notification sent to '{username}'!")
-                self.main_menu()  # Return to the main menu after notifying the user
+                logger.info(f"Added a notification to '{username}' successfully")
+                self.main_menu()
             except Exception as e:
                 messagebox.showerror("Error", f"Failed to notify user: {e}")
+                logger.info(f"Added a notification to '{username}' fail")
 
         tk.Button(self.root, text="Notify User", command=notify_user).pack(pady=10)
         tk.Button(self.root, text="Back", command=self.main_menu).pack(pady=5)
 
     def logout(self):
         if messagebox.askyesno("Logout", "Are you sure you want to logout?"):
-            self.welcome_screen()
+            try:
+                logger.info("log out successfully.")
+                self.welcome_screen()
+
+            except Exception as e:
+                logger.error("log out fail")
+                messagebox.showerror("Error", "Logout failed. Please try again.")
 
     def clear_window(self):
         for widget in self.root.winfo_children():
