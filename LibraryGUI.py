@@ -288,20 +288,20 @@ class LibraryApp:
         self.clear_window()
         tk.Label(self.root, text="Library Books", font=("Arial", 16)).pack(pady=10)
 
-        books = self.librarian.show_all_books()  # This will get the list of all books
+        books = self.librarian.get_all_books()  # This will get the DataFrame of all books
 
-        if not books:
+        if books.empty:  # Check if the DataFrame is empty
             tk.Label(self.root, text="No books found!").pack(pady=10)
         else:
             # Create a text box to display the list of books
-            text_widget = tk.Text(self.root, width=50, height=10, wrap="word")
+            text_widget = tk.Text(self.root, width=100, height=10, wrap="word")
             text_widget.pack(pady=10)
             text_widget.insert(tk.END, "Title | Author | Genre | Year | Copies\n")
             text_widget.insert(tk.END, "-" * 50 + "\n")
 
-            for book in books:
+            for _, row in books.iterrows():  # Iterate through each row of the DataFrame
                 text_widget.insert(tk.END,
-                                   f"{book['title']} | {book['author']} | {book['genre']} | {book['year']} | {book['copies']}\n")
+                                   f"{row['title']} | {row['author']} | {row['genre']} | {row['year']} | {row['copies']}\n")
 
             text_widget.config(state=tk.DISABLED)  # Make the text widget read-only
 
@@ -315,17 +315,13 @@ class LibraryApp:
         title_entry = tk.Entry(self.root)
         title_entry.pack()
 
-        tk.Label(self.root, text="Username:").pack()
-        username_entry = tk.Entry(self.root)
-        username_entry.pack()
 
         def return_book():
             title = title_entry.get()
-            username = username_entry.get()
 
             try:
-                self.librarian.return_book(title, username)
-                messagebox.showinfo("Success", f"Book '{title}' returned by '{username}'!")
+                self.librarian.return_book(title)
+                messagebox.showinfo("Success", f"Book '{title}' returned'!")
                 self.main_menu()  # Return to the main menu after returning the book
             except Exception as e:
                 messagebox.showerror("Error", f"Failed to return book: {e}")
@@ -395,7 +391,7 @@ class LibraryApp:
 
         def show_waiting_list():
             title = title_entry.get()
-            waiting_list = self.librarian.show_waiting_list(title)
+            waiting_list = self.librarian.get_waiting_list(title)
 
             if not waiting_list:
                 messagebox.showinfo("Waiting List", f"No one is waiting for '{title}'")
