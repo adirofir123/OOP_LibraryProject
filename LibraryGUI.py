@@ -417,6 +417,7 @@ class LibraryApp:
     def add_to_waiting_list_screen(self):
         self.clear_window()
         tk.Label(self.root, text="Add to Waiting List", font=("Arial", 16)).pack(pady=10)
+
         tk.Label(self.root, text="Title:").pack()
         title_entry = tk.Entry(self.root)
         title_entry.pack()
@@ -425,19 +426,35 @@ class LibraryApp:
         username_entry = tk.Entry(self.root)
         username_entry.pack()
 
+        tk.Label(self.root, text="Email:").pack()
+        email_entry = tk.Entry(self.root)
+        email_entry.pack()
+
+        tk.Label(self.root, text="Phone Number:").pack()
+        phone_num_entry = tk.Entry(self.root)
+        phone_num_entry.pack()
+
         def add_to_waiting_list():
             title = title_entry.get()
             username = username_entry.get()
+            email = email_entry.get()
+            phone_num = phone_num_entry.get()
 
             try:
-                self.librarian.add_to_waiting_list(title, username)
-                messagebox.showinfo("Success", f"Added '{username}' to the waiting list for '{title}'!")
-                logger.info(f"Added '{username}' to waiting list successfully")
-                self.main_menu()
+                status = self.librarian.add_to_waiting_list(title, username, email, phone_num)
+
+                if status == "success":
+                    messagebox.showinfo("Success", f"Added '{username}' to the waiting list for '{title}'!")
+                    logger.info(f"Added '{username}' to the waiting list for '{title}' successfully")
+                    self.main_menu()
+                else:
+                    messagebox.showerror("Error", f"Book '{title}' not found.")
+                    logger.info(
+                        f"Failed to add '{username}' to the waiting list for '{title}': Book not found.")  # Log failure
             except Exception as e:
                 messagebox.showerror("Error", f"Failed to add to waiting list: {e}")
-                logger.info(f"Added '{username}' to waiting list fail")
-
+                logger.info(
+                    f"Error while adding '{username}' to the waiting list for '{title}': {e}")  # Log any unexpected error
 
         tk.Button(self.root, text="Add to Waiting List", command=add_to_waiting_list).pack(pady=10)
         tk.Button(self.root, text="Back", command=self.main_menu).pack(pady=5)
@@ -459,13 +476,22 @@ class LibraryApp:
             username = username_entry.get()
 
             try:
-                self.librarian.remove_from_waiting_list(title, username)
-                messagebox.showinfo("Success", f"Removed '{username}' from the waiting list for '{title}'!")
-                logger.info(f"removed '{username}' from waiting list successfully")
-                self.main_menu()
+                status = self.librarian.remove_from_waiting_list(title, username)
+
+                if status == "success":
+                    messagebox.showinfo("Success", f"Removed '{username}' from the waiting list for '{title}'!")
+                    logger.info(
+                        f"Removed '{username}' from the waiting list for '{title}' successfully.")
+                    self.main_menu()
+                else:
+                    messagebox.showerror("Error",
+                                         f"'{username}' not found in waiting list for {title}.")
+                    logger.info(
+                        f"Failed to remove '{username}' from the waiting list for '{title}'.")
             except Exception as e:
                 messagebox.showerror("Error", f"Failed to remove from waiting list: {e}")
-                logger.info(f"removed '{username}' from waiting list successfully")
+                logger.error(
+                    f"Error while removing '{username}' from the waiting list for '{title}': {e}")
 
         tk.Button(self.root, text="Remove from Waiting List", command=remove_from_waiting_list).pack(pady=10)
         tk.Button(self.root, text="Back", command=self.main_menu).pack(pady=5)
@@ -485,7 +511,6 @@ class LibraryApp:
             if not waiting_list:
                 messagebox.showinfo("Waiting List", f"No one is waiting for '{title}'")
             else:
-                # Display the waiting list
                 waiting_list_str = "\n".join(waiting_list)
                 messagebox.showinfo("Waiting List", f"Waiting list for '{title}':\n{waiting_list_str}")
 

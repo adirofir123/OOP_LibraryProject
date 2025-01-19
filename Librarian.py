@@ -79,11 +79,11 @@ class Librarian:
 
                 print(f"Book '{self.df.at[row_index, 'title']}' has been lent.")
                 self.df.to_csv(self.csv_file, index=False)
-                return "success"  # Return a success message
+                return "success"
             else:
                 print(f"Book '{self.df.at[row_index, 'title']}' is not available. Adding client to waiting list.")
                 self.add_to_waiting_list(title, name, email, phone_num)
-                return "waiting_list"  # Return a message indicating the client was added to the waiting list
+                return "waiting_list"
         else:
             print(f"Book with title '{title}' not found.")
             return "not_found"
@@ -107,50 +107,36 @@ class Librarian:
             return "fail"
 
     def add_to_waiting_list(self, title, name, email, phone_num):
-        # Check if the book exists in the DataFrame
         if title in self.df['title'].values:
-            # Locate the row index of the book
             row_index = self.df[self.df['title'] == title].index[0]
 
-            # Retrieve the current waiting list (assuming it's stored as a string of a list)
             waiting_list = eval(self.df.at[row_index, 'waiting_list'])
-
-            # Append the new user to the waiting list
             waiting_list.append({'name': name, 'email': email, 'phone_num': phone_num})
-
-            # Update the waiting list back into the DataFrame
             self.df.at[row_index, 'waiting_list'] = str(waiting_list)
-
-            # Save the updated DataFrame to the CSV file
             self.df.to_csv(self.csv_file, index=False)
+
             print(f"User '{name}' added to waiting list for '{self.df.at[row_index, 'title']}'.")
+            return "success"
         else:
             print(f"Book with title '{title}' not found.")
+            return "fail"
 
     def get_waiting_list(self, title):
-        # Check if the book exists in the DataFrame
         if title in self.df['title'].values:
-            # Locate the row index of the book
             row_index = self.df[self.df['title'] == title].index[0]
 
-            # Deserialize the waiting list (convert string to list of dictionaries)
             waiting_list = eval(self.df.at[row_index, 'waiting_list'])
 
-            # Print the waiting list for the given book
             print(f"Waiting list for '{title}': {waiting_list}")
         else:
             print(f"Book with title '{title}' not found.")
 
     def remove_from_waiting_list(self, title, name, phone_num):
-        # Check if the book exists in the DataFrame
         if title in self.df['title'].values:
-            # Locate the row index of the book
             row_index = self.df[self.df['title'] == title].index[0]
 
-            # Deserialize the waiting list (convert string to list of dictionaries)
             waiting_list = eval(self.df.at[row_index, 'waiting_list'])
 
-            # Check if the user is in the waiting list
             user_found = False
             for user in waiting_list:
                 if user['name'] == name and user['phone_num'] == phone_num:
@@ -159,15 +145,17 @@ class Librarian:
                     break
 
             if user_found:
-                # Re-serialize the updated waiting list back into the DataFrame
                 self.df.at[row_index, 'waiting_list'] = str(waiting_list)
                 self.df.to_csv(self.csv_file, index=False)
                 print(f"'{name}' removed from waiting list for '{self.df.at[row_index, 'title']}'.")
+                return "success"
             else:
                 print(
                     f"'{name}' with phone number '{phone_num}' is not in the waiting list for '{self.df.at[row_index, 'title']}'.")
+                return "fail"
         else:
             print(f"Book with title '{title}' not found.")
+            return "fail"
 
     def notify_user(self, title):
         if title in self.df['title'].values:
