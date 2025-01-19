@@ -183,35 +183,162 @@ class LibraryApp:
 
     def check_availability_screen(self):
         self.clear_window()
+
         tk.Label(self.root, text="Check Availability", font=("Arial", 16)).pack(pady=10)
+
+        tk.Label(self.root, text="Enter Book Title:").pack()
+        title_entry = tk.Entry(self.root)
+        title_entry.pack()
+
+        tk.Button(self.root, text="Check Availability",
+                  command=lambda: self.check_availability(title_entry.get())).pack(pady=10)
+        tk.Button(self.root, text="Back", command=self.main_menu).pack(pady=5)
+
+    def check_availability(self, title):
+        if title:
+            # Placeholder: Replace with actual logic to check availability from a database or list
+            # Simulating availability result
+            is_available = True  # Example result
+            if is_available:
+                messagebox.showinfo("Check Availability", f"The book '{title}' is available.")
+            else:
+                messagebox.showinfo("Check Availability", f"The book '{title}' is not available.")
+        else:
+            messagebox.showwarning("Warning", "Title cannot be empty.")
 
     def lend_book_screen(self):
         self.clear_window()
         tk.Label(self.root, text="Lend Book", font=("Arial", 16)).pack(pady=10)
 
+        tk.Label(self.root, text="Title:").pack()
+        title_entry = tk.Entry(self.root)
+        title_entry.pack()
+
+        tk.Label(self.root, text="Name:").pack()
+        name_entry = tk.Entry(self.root)
+        name_entry.pack()
+
+        tk.Label(self.root, text="Email:").pack()
+        email_entry = tk.Entry(self.root)
+        email_entry.pack()
+
+        tk.Label(self.root, text="Phone Number:").pack()
+        phone_entry = tk.Entry(self.root)
+        phone_entry.pack()
+
+        tk.Button(
+            self.root,
+            text="Lend Book",
+            command=lambda: self.lend_book(
+                title_entry.get(), name_entry.get(), email_entry.get(), phone_entry.get()
+            )
+        ).pack(pady=10)
+
+        tk.Button(self.root, text="Back", command=self.main_menu).pack(pady=5)
+
+    def lend_book(self, title, username):
+        # Placeholder: Replace with actual lend book logic
+        messagebox.showinfo("Lend Book", f"Lent book '{title}' to user '{username}'")
+
     def show_all_books_screen(self):
         self.clear_window()
-        tk.Label(self.root, text="Show All Books", font=("Arial", 16)).pack(pady=10)
+        tk.Label(self.root, text="Library Books", font=("Arial", 16)).pack(pady=10)
+        # Placeholder for book display (should be replaced with actual book list)
+        tk.Label(self.root, text="Displaying all books...").pack(pady=10)
+        tk.Button(self.root, text="Back", command=self.main_menu).pack(pady=5)
 
     def return_book_screen(self):
         self.clear_window()
         tk.Label(self.root, text="Return Book", font=("Arial", 16)).pack(pady=10)
 
+        tk.Label(self.root, text="Title:").pack()
+        title_entry = tk.Entry(self.root)
+        title_entry.pack()
+
+        tk.Label(self.root, text="Username:").pack()
+        username_entry = tk.Entry(self.root)
+        username_entry.pack()
+
+        tk.Button(self.root, text="Return Book",
+                  command=lambda: self.return_book(title_entry.get(), username_entry.get())).pack(pady=10)
+        tk.Button(self.root, text="Back", command=self.main_menu).pack(pady=5)
+
+    def return_book(self, title, username):
+        # Placeholder: Replace with actual return book logic
+        messagebox.showinfo("Return Book", f"Returned book '{title}' from user '{username}'")
+
     def add_to_waiting_list_screen(self):
         self.clear_window()
         tk.Label(self.root, text="Add to Waiting List", font=("Arial", 16)).pack(pady=10)
+
+        tk.Label(self.root, text="Title:").pack()
+        title_entry = tk.Entry(self.root)
+        title_entry.pack()
+
+        tk.Label(self.root, text="Username:").pack()
+        username_entry = tk.Entry(self.root)
+        username_entry.pack()
+
+        tk.Button(self.root, text="Add to Waiting List",
+                  command=lambda: self.add_to_waiting_list(title_entry.get(), username_entry.get())).pack(pady=10)
+        tk.Button(self.root, text="Back", command=self.main_menu).pack(pady=5)
+
+    def add_to_waiting_list(self, title, username):
+        # Placeholder: Replace with actual waiting list logic
+        messagebox.showinfo("Waiting List", f"Added '{username}' to the waiting list for '{title}'")
 
     def remove_from_waiting_list_screen(self):
         self.clear_window()
         tk.Label(self.root, text="Remove from Waiting List", font=("Arial", 16)).pack(pady=10)
 
+        tk.Label(self.root, text="Title:").pack()
+        title_entry = tk.Entry(self.root)
+        title_entry.pack()
+
+        tk.Label(self.root, text="Username:").pack()
+        username_entry = tk.Entry(self.root)
+        username_entry.pack()
+
+        tk.Button(self.root, text="Remove from Waiting List",
+                  command=lambda: self.remove_from_waiting_list(title_entry.get(), username_entry.get())).pack(
+            pady=10)
+        tk.Button(self.root, text="Back", command=self.main_menu).pack(pady=5)
+
+    def remove_from_waiting_list(self, title, username):
+        # Placeholder: Replace with actual remove logic
+        messagebox.showinfo("Waiting List", f"Removed '{username}' from the waiting list for '{title}'")
+
     def show_waiting_list_screen(self):
         self.clear_window()
         tk.Label(self.root, text="Show Waiting List", font=("Arial", 16)).pack(pady=10)
 
+        tk.Label(self.root, text="Title:").pack()
+        title_entry = tk.Entry(self.root)
+        title_entry.pack()
+
+        tk.Button(self.root, text="Show Waiting List",
+                  command=lambda: self.show_waiting_list(title_entry.get())).pack(pady=10)
+        tk.Button(self.root, text="Back", command=self.main_menu).pack(pady=5)
+
+    def show_waiting_list(self, title):
+        # Placeholder: Replace with actual waiting list display logic
+        messagebox.showinfo("Waiting List", f"Waiting list for '{title}'")
+
     def notify_user_screen(self):
         self.clear_window()
         tk.Label(self.root, text="Notify User", font=("Arial", 16)).pack(pady=10)
+
+        tk.Label(self.root, text="Username:").pack()
+        username_entry = tk.Entry(self.root)
+        username_entry.pack()
+
+        tk.Button(self.root, text="Notify User", command=lambda: self.notify_user(username_entry.get())).pack(
+            pady=10)
+        tk.Button(self.root, text="Back", command=self.main_menu).pack(pady=5)
+
+    def notify_user(self, username):
+        # Placeholder: Replace with actual notify logic
+        messagebox.showinfo("Notify User", f"Notification sent to '{username}'")
 
     def logout(self):
         if messagebox.askyesno("Logout", "Are you sure you want to logout?"):
@@ -225,3 +352,4 @@ if __name__ == "__main__":
     root = tk.Tk()
     app = LibraryApp(root)
     root.mainloop()
+
