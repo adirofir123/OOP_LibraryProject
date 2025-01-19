@@ -73,14 +73,20 @@ class LibraryApp:
         def attempt_register():
             username = username_entry.get()
             password = password_entry.get()
-            if self.manager.signup(username, password):
-                messagebox.showinfo("Success", "User registered successfully!")
-                logger.info("registered successfully")
-                self.welcome_screen()
-            else:
-                messagebox.showerror("Error", "Username already taken.")
-                logger.info("registered fail")
 
+            try:
+                status = self.manager.signup(username, password)
+
+                if status == "success":
+                    messagebox.showinfo("Success", "User registered successfully!")
+                    logger.info("registered successfully")
+                    self.welcome_screen()
+                else:
+                    messagebox.showerror("Error", "Username already taken.")
+                    logger.info("registered fail")
+            except Exception as e:
+                messagebox.showerror("Error", f"Failed to register user: {e}")
+                logger.info("register fail")
 
         tk.Button(self.root, text="Register", command=attempt_register).pack(pady=10)
         tk.Button(self.root, text="Back", command=self.welcome_screen).pack(pady=5)
@@ -204,14 +210,17 @@ class LibraryApp:
             year = year_entry.get()
 
             try:
-                self.librarian.add_book(title, author, int(copies), genre, int(year))
-                messagebox.showinfo("Success", f"Book '{title}' added successfully!")
-                logger.info("Book added successfully")
-                self.main_menu()
+                status = self.librarian.add_book(title, author, int(copies), genre, int(year))
+
+                if status == "success":
+                    messagebox.showinfo("Success", f"Book '{title}' added successfully!")
+                    logger.info("Book added successfully")
+                else:
+                    messagebox.showerror("Error", f"Failed to add book '{title}'.")
+                    logger.info("Book added fail")
             except Exception as e:
                 messagebox.showerror("Error", f"Failed to add book: {e}")
                 logger.info("Book added fail")
-
 
         tk.Button(self.root, text="Add Book", command=add_book).pack(pady=10)
         tk.Button(self.root, text="Back", command=self.main_menu).pack(pady=5)
@@ -226,15 +235,19 @@ class LibraryApp:
 
         def remove_book():
             title = title_entry.get()
+
             try:
-                self.librarian.remove_book(title)
-                messagebox.showinfo("Success", f"Book '{title}' removed successfully!")
-                logger.info("Book removed successfully")
-                self.main_menu()
+                status = self.librarian.remove_book(title)
+
+                if status == "success":
+                    messagebox.showinfo("Success", f"Book '{title}' removed successfully!")
+                    logger.info("Book removed successfully")
+                else:
+                    messagebox.showerror("Error", f"Book '{title}' not found.")
+                    logger.error("Book removed fail")
             except Exception as e:
                 messagebox.showerror("Error", f"Failed to remove book: {e}")
-                logger.info("Book removed fail")
-
+                logger.error("Book removed fail")
 
         tk.Button(self.root, text="Remove Book", command=remove_book).pack(pady=10)
         tk.Button(self.root, text="Back", command=self.main_menu).pack(pady=5)
@@ -330,10 +343,20 @@ class LibraryApp:
             phone_num = phone_entry.get()
 
             try:
-                self.librarian.lend_book(title, name, email, phone_num)
-                messagebox.showinfo("Success", f"Book '{title}' lent to '{name}'!")
-                logger.info("Book borrowed successfully")
-                self.main_menu()
+                status = self.librarian.lend_book(title, name, email, phone_num)
+
+                if status == "success":
+                    messagebox.showinfo("Success", f"Book '{title}' lent to '{name}'!")
+                    logger.info("Book borrowed successfully")
+
+                elif status == "waiting_list":
+                    messagebox.showinfo("Waiting List", f"Book '{title}' is not available. Added to waiting list.")
+                    logger.info("Book borrowed fail")
+                    logger.info(f"Book '{title}' added to waiting list for {name}.")
+
+                else:
+                    messagebox.showerror("Error", f"Book '{title}' not found.")
+                    logger.info("Book borrowed fail")
             except Exception as e:
                 messagebox.showerror("Error", f"Failed to lend book: {e}")
                 logger.info("Book borrowed fail")
@@ -345,24 +368,23 @@ class LibraryApp:
         self.clear_window()
         tk.Label(self.root, text="Library Books", font=("Arial", 16)).pack(pady=10)
 
-        books = self.librarian.get_all_books()  # This will get the DataFrame of all books
+        books = self.librarian.get_all_books()
 
-        if books.empty:  # Check if the DataFrame is empty
+        if books.empty:
             tk.Label(self.root, text="No books found!").pack(pady=10)
             logger.info("Displayed all books fail")
         else:
-            # Create a text box to display the list of books
             logger.info("Displayed all books successfully")
             text_widget = tk.Text(self.root, width=100, height=10, wrap="word")
             text_widget.pack(pady=10)
             text_widget.insert(tk.END, "Title | Author | Genre | Year | Copies\n")
             text_widget.insert(tk.END, "-" * 50 + "\n")
 
-            for _, row in books.iterrows():  # Iterate through each row of the DataFrame
+            for _, row in books.iterrows():
                 text_widget.insert(tk.END,
                                    f"{row['title']} | {row['author']} | {row['genre']} | {row['year']} | {row['copies']}\n")
 
-            text_widget.config(state=tk.DISABLED)  # Make the text widget read-only
+            text_widget.config(state=tk.DISABLED)
 
         tk.Button(self.root, text="Back", command=self.main_menu).pack(pady=5)
 

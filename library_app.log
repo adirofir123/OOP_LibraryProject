@@ -2,3 +2,9 @@
 2025-01-19 19:38:44,520 - logger - INFO - registered successfully
 2025-01-19 19:41:01,924 - logger - INFO - logged in successfully
 2025-01-19 19:41:07,758 - logger - INFO - User logged out successfully.
+2025-01-19 22:52:44,495 - logger - INFO - logged in successfully
+2025-01-19 22:52:56,917 - logger - INFO - Search Book 'benjamin' by name completed successfully
+2025-01-19 22:53:05,537 - logger - INFO - Search Book 'benjamin' by author completed successfully
+2025-01-19 22:53:10,474 - logger - INFO - Search Book 'benjamin' by genre completed successfully
+2025-01-19 22:53:14,347 - logger - INFO - Search Book 'benjami' by genre completed fail
+2025-01-19 22:53:25,425 - logger - INFO - Book removed successfully

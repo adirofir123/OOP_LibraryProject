@@ -24,16 +24,20 @@ class Manage_Users:
         }
         return dic
 
-    def signup(self,username, password):
-        exits= (self.df["username"]==username).any() # the boolean exist == True, only if the same username already exits
-        if not exits:
-            encoded_password = hashlib.sha256(password.encode('utf-8')).hexdigest() # decoded the password
-            self.df.loc[len(self.df)]= self.give_dic(username,encoded_password) # add the new user and password to df
-            self.df.to_csv('user.csv',index=False) # add the data to csv
-            print("sign up successfully")
-            return True
+    def signup(self, username, password):
+        exists = (self.df["username"] == username).any()
+
+        if not exists:
+            encoded_password = hashlib.sha256(password.encode('utf-8')).hexdigest()
+
+            self.df.loc[len(self.df)] = self.give_dic(username, encoded_password)
+            self.df.to_csv('user.csv', index=False)  # Save the DataFrame to a CSV file
+
+            print("Signup successfully")
+            return "success"
         else:
             print("Username already taken")
+            return "fail"
 
     def login(self,username,password):
         self.username=username
