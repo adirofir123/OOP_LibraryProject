@@ -1,8 +1,6 @@
-import sys
 import tkinter as tk
 from tkinter import messagebox
 
-from Notifications import*
 import pandas as pd
 
 from Librarian import Librarian
@@ -90,7 +88,6 @@ class LibraryApp:
             ("Add Book", self.add_book_screen),
             ("Remove Book", self.remove_book_screen),
             ("Update Book", self.update_book_screen),
-
             ("Search Book", self.search_book_screen),
             ("Check Availability", self.check_availability_screen),
             ("Lend Book", self.lend_book_screen),
@@ -100,47 +97,12 @@ class LibraryApp:
             ("Remove from Waiting List", self.remove_from_waiting_list_screen),
             ("Show Waiting List", self.show_waiting_list_screen),
             ("Notify User", self.notify_user_screen),
-            ("view books",self.display3buttons),
             ("Log Out", self.logout)
         ]
 
         for text, command in options:
             tk.Button(self.root, text=text, command=command, width=25).pack(pady=5)
-    def notification(self,book):
-        obs = LibrianObserver(self.manager.username)
-        notify = Notify()
-        notify.register(obs)
-        df=pd.read_csv("book")
-        if not df.loc[df["title"] == book, df.columns[-1]].empty:
-            str_notify=notify.notify(book)
-            messagebox.showinfo("notify", str_notify)
 
-    def display3buttons(self):
-        self.clear_window()
-        df_books = pd.read_csv("Books.csv")
-        button1 = tk.Button(root, text="show available books", command=lambda: self.display(df_books, "available"))
-        button1.pack(pady=20)
-        button2 = tk.Button(root, text="show borrowed books ", command=lambda: self.display(df_books, "borrowed"))
-        button2.pack(pady=20)
-        button3 = tk.Button(root, text="show popular books", command=lambda: self.display(df_books, "popular"))
-        button3.pack(pady=20)
-        back=tk.Button(root,text="back",command=self.main_menu)
-        back.pack(pady=15)
-    def display(self, df, field):
-        sub_df= 1
-        if field == "available":
-            sub_df = DisplayBooks.display_available_books(df)
-        if field == "borrowed":
-            sub_df = DisplayBooks.display_borrowed_books(df)
-        if field == "popular":
-            sub_df = DisplayBooks.display_popular_books(df)
-        text = sub_df.to_string(index=False)
-        newindow = tk.Toplevel(root)
-        newindow.title("Book Details")
-        label = tk.Label(newindow, text=text, wraplength=800, justify="center")
-        label.pack(pady=100,padx=100)
-        close_button = tk.Button(newindow, text="Close", command=newindow.destroy)
-        close_button.pack(pady=5)
     def search_book_screen(self):
         self.clear_window()
 
