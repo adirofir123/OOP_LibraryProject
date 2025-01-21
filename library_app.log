@@ -19,3 +19,6 @@
 2025-01-21 22:38:52,878 - logger - INFO - logged in successfully
 2025-01-21 22:39:20,312 - logger - INFO - Displayed all books successfully
 2025-01-21 22:40:41,416 - logger - INFO - log out successfully.
+2025-01-21 23:04:45,862 - logger - INFO - logged in successfully
+2025-01-21 23:04:58,961 - logger - INFO - Displayed all books successfully
+2025-01-21 23:05:17,689 - logger - INFO - Search Book 'The Catcher in the Rye' by name completed successfully
