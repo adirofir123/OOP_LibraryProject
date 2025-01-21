@@ -3,9 +3,10 @@ from unittest import TestCase
 from Manage_Users import Manage_Users
 
 """
+   clean users.csv before run the first test
     run the tests by order only
     run the tests together may cause error
-    clean users.csv before run the first test
+    
 """
 class TestManage_Users(TestCase):
 
@@ -33,13 +34,13 @@ class TestManage_Users(TestCase):
 
     def test_signup2(self):
         user = Manage_Users()
-        user.signup("adir", "123w")
+        user.signup("mom", "123w")
         user.printdata()  # print our dataframe
         exists = (user.df["username"] == "adir").any()  # check if df contain username
         assert (exists)
 
     def test_login4(self):# try to connect to adir
         user = Manage_Users()
-        test_flag = user.login("adir", "123w")
+        test_flag = user.login("mom", "123w")
         assert(test_flag)
 

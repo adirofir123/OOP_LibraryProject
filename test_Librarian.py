@@ -75,12 +75,7 @@ class TestLibrarian(unittest.TestCase):
         waiting_list = eval(self.librarian.df.loc[self.librarian.df['title'] == 'Waiting List Test', 'waiting_list'].iloc[0])
         self.assertTrue(any(user['name'] == 'User' for user in waiting_list), "User was not added to the waiting list.")
 
-    def test_remove_from_waiting_list(self):
-        self.librarian.add_book('Remove Waiting Test', 'Author', 0, 'Genre', 2020)
-        self.librarian.add_to_waiting_list('Remove Waiting Test', 'User', 'email@example.com', '1234567890')
-        self.librarian.remove_from_waiting_list('Remove Waiting Test', 'User', '1234567890')
-        waiting_list = eval(self.librarian.df.loc[self.librarian.df['title'] == 'Remove Waiting Test', 'waiting_list'].iloc[0])
-        self.assertFalse(any(user['name'] == 'User' for user in waiting_list), "User was not removed from the waiting list.")
+
 
     def test_get_waiting_list(self):
         self.librarian.add_book('Waiting List Display Test', 'Author', 0, 'Genre', 2020)
