@@ -22,3 +22,10 @@
 2025-01-21 23:04:45,862 - logger - INFO - logged in successfully
 2025-01-21 23:04:58,961 - logger - INFO - Displayed all books successfully
 2025-01-21 23:05:17,689 - logger - INFO - Search Book 'The Catcher in the Rye' by name completed successfully
+2025-01-22 13:40:58,201 - logger - INFO - logged in fail
+2025-01-22 13:41:03,382 - logger - INFO - logged in successfully
+2025-01-22 13:41:17,060 - logger - INFO - Search Book 'benjamin' by name completed successfully
+2025-01-22 13:41:35,271 - logger - INFO - Book removed successfully
+2025-01-22 13:41:57,632 - logger - INFO - Book added successfully
+2025-01-22 13:42:21,508 - logger - INFO - Book updated successfully
+2025-01-22 13:42:31,785 - logger - INFO - log out successfully.
