@@ -29,3 +29,5 @@
 2025-01-22 13:41:57,632 - logger - INFO - Book added successfully
 2025-01-22 13:42:21,508 - logger - INFO - Book updated successfully
 2025-01-22 13:42:31,785 - logger - INFO - log out successfully.
+2025-01-22 14:39:17,655 - logger - INFO - logged in successfully
+2025-01-22 14:39:24,020 - logger - INFO - Displayed all books successfully
